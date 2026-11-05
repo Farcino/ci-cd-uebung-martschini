@@ -59,7 +59,7 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: warn
 
-    sonar:
+  sonar:
     name: SonarCloud analysis
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
