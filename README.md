@@ -1,3 +1,7 @@
+# CI/CD Übung 2 Badge
+[![CI](https://github.com/Farcino/ci-cd-uebung-martschini/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Farcino/ci-cd-uebung-martschini/actions/workflows/ci.yml)
+
+
 # CI/CD Übung – Java Basisprojekt (Ü1 mit Anleitungen)
 
 Dieses Repository ist der Startpunkt für **Übung 1** und wird in **allen folgenden Übungen** weiterverwendet
