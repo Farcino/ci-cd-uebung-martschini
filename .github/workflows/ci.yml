@@ -72,7 +72,7 @@ jobs:
 
   sonar:
     name: SonarCloud analysis
-    if:     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
 
     steps:
@@ -100,3 +100,51 @@ jobs:
           -Dsonar.projectKey=Farcino_ci-cd-uebung-martschini
           -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
           -Dsonar.qualitygate.wait=true
+
+  docker:
+    name: Docker image artifact
+    needs: [build, sonar]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Determine short commit SHA
+        id: metadata
+        shell: bash
+        run: echo "short_sha=${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and load Docker image
+        uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: farcino/ci-cd-uebung:${{ steps.metadata.outputs.short_sha }}
+
+      - name: Test container execution
+        run: docker run --rm farcino/ci-cd-uebung:${{ steps.metadata.outputs.short_sha }}
+
+      - name: Export Docker image
+        run: >
+          docker save
+          --output image-${{ steps.metadata.outputs.short_sha }}.tar
+          farcino/ci-cd-uebung:${{ steps.metadata.outputs.short_sha }}
+
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-image-${{ steps.metadata.outputs.short_sha }}
+          path: image-${{ steps.metadata.outputs.short_sha }}.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
